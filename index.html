@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculator</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+      background:
+        radial-gradient(circle at 20% 20%, #3b1b78, transparent 35%),
+        radial-gradient(circle at 80% 80%, #006d77, transparent 35%),
+        #080b18;
+      color: white;
+    }
+
+    /* Floating background particles */
+    .particle {
+      position: fixed;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #00f5ff;
+      box-shadow: 0 0 15px #00f5ff;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .calculator {
+      width: 350px;
+      padding: 25px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 30px;
+      background: rgba(255,255,255,0.09);
+      backdrop-filter: blur(20px);
+      box-shadow:
+        0 30px 80px rgba(0,0,0,0.5),
+        0 0 40px rgba(0,245,255,0.12);
+
+      animation: gravity 4s ease-in-out infinite;
+      position: relative;
+      z-index: 10;
+    }
+
+    @keyframes gravity {
+      0%, 100% {
+        transform: translateY(0) rotate(0deg);
+      }
+
+      25% {
+        transform: translateY(-12px) rotate(0.5deg);
+      }
+
+      50% {
+        transform: translateY(4px) rotate(-0.5deg);
+      }
+
+      75% {
+        transform: translateY(-7px) rotate(0.3deg);
+      }
+    }
+
+    .title {
+      text-align: center;
+      margin-bottom: 18px;
+      font-size: 22px;
+      letter-spacing: 2px;
+      color: #00f5ff;
+      text-shadow: 0 0 15px #00f5ff;
+    }
+
+    .display {
+      width: 100%;
+      height: 90px;
+      padding: 15px;
+      margin-bottom: 20px;
+      border: none;
+      outline: none;
+      border-radius: 18px;
+      background: rgba(0,0,0,0.35);
+      color: white;
+      font-size: 38px;
+      text-align: right;
+      box-shadow:
+        inset 0 0 15px rgba(0,0,0,0.5),
+        0 0 15px rgba(0,245,255,0.08);
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      height: 65px;
+      border: none;
+      border-radius: 18px;
+      font-size: 21px;
+      font-weight: bold;
+      color: white;
+      cursor: pointer;
+
+      background: rgba(255,255,255,0.11);
+      box-shadow:
+        0 8px 15px rgba(0,0,0,0.3),
+        inset 0 0 10px rgba(255,255,255,0.05);
+
+      transition: 0.15s ease;
+      transform: translateZ(0);
+    }
+
+    button:hover {
+      transform: translateY(-6px) scale(1.04);
+      background: rgba(0,245,255,0.2);
+      box-shadow:
+        0 12px 25px rgba(0,0,0,0.4),
+        0 0 20px rgba(0,245,255,0.35);
+    }
+
+    button:active {
+      transform: scale(0.92);
+    }
+
+    .operator {
+      color: #00f5ff;
+      background: rgba(0,245,255,0.12);
+    }
+
+    .clear {
+      color: #ff5470;
+      background: rgba(255,84,112,0.12);
+    }
+
+    .equal {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #00c6ff, #0072ff);
+      box-shadow: 0 0 20px rgba(0,198,255,0.3);
+    }
+
+    .equal:hover {
+      background: linear-gradient(135deg, #00eaff, #0084ff);
+    }
+
+    .zero {
+      grid-column: span 2;
+    }
+
+    .hint {
+      text-align: center;
+      margin-top: 18px;
+      color: rgba(255,255,255,0.5);
+      font-size: 12px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background particles -->
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+  <div class="particle"></div>
+
+  <div class="calculator" id="calculator">
+
+    <div class="title">⚡ calculator</div>
+
+    <input
+      type="text"
+      class="display"
+      id="display"
+      value="0"
+      readonly
+    >
+
+    <div class="buttons">
+
+      <button class="clear" onclick="clearDisplay()">AC</button>
+      <button onclick="deleteLast()">DEL</button>
+      <button class="operator" onclick="addToDisplay('%')">%</button>
+      <button class="operator" onclick="addToDisplay('/')">÷</button>
+
+      <button onclick="addToDisplay('7')">7</button>
+      <button onclick="addToDisplay('8')">8</button>
+      <button onclick="addToDisplay('9')">9</button>
+      <button class="operator" onclick="addToDisplay('*')">×</button>
+
+      <button onclick="addToDisplay('4')">4</button>
+      <button onclick="addToDisplay('5')">5</button>
+      <button onclick="addToDisplay('6')">6</button>
+      <button class="operator" onclick="addToDisplay('-')">−</button>
+
+      <button onclick="addToDisplay('1')">1</button>
+      <button onclick="addToDisplay('2')">2</button>
+      <button onclick="addToDisplay('3')">3</button>
+      <button class="operator" onclick="addToDisplay('+')">+</button>
+
+      <button class="zero" onclick="addToDisplay('0')">0</button>
+      <button onclick="addToDisplay('.')">.</button>
+
+      <button class="equal" onclick="calculate()">=</button>
+
+    </div>
+
+    <div class="hint">
+      ✨ Floating in zero gravity
+    </div>
+
+  </div>
+
+  <script>
+    const display = document.getElementById("display");
+    const calculator = document.getElementById("calculator");
+
+    function addToDisplay(value) {
+      if (display.value === "0" && value !== ".") {
+        display.value = value;
+      } else {
+        display.value += value;
+      }
+    }
+
+    function clearDisplay() {
+      display.value = "0";
+    }
+
+    function deleteLast() {
+      if (display.value.length === 1) {
+        display.value = "0";
+      } else {
+        display.value = display.value.slice(0, -1);
+      }
+    }
+
+    function calculate() {
+      try {
+        let expression = display.value;
+
+        // Basic safety check
+        if (!/^[0-9+\-*/%.() ]+$/.test(expression)) {
+          display.value = "Error";
+          return;
+        }
+
+        display.value = Function(
+          '"use strict"; return (' + expression + ')'
+        )();
+
+      } catch {
+        display.value = "Error";
+      }
+    }
+
+    // Keyboard support
+    document.addEventListener("keydown", (event) => {
+
+      const key = event.key;
+
+      if (
+        /[0-9+\-*/%.]/.test(key)
+      ) {
+        addToDisplay(key);
+      }
+
+      if (key === "Enter" || key === "=") {
+        calculate();
+      }
+
+      if (key === "Backspace") {
+        deleteLast();
+      }
+
+      if (key === "Escape") {
+        clearDisplay();
+      }
+    });
+
+
+
+    document.addEventListener("mousemove", (event) => {
+
+      const x = (event.clientX / window.innerWidth - 0.5);
+      const y = (event.clientY / window.innerHeight - 0.5);
+
+      const rotateX = y * -8;
+      const rotateY = x * 8;
+
+      calculator.style.transform =
+        `translateY(-5px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+
+    // Floating particles
+    const particles = document.querySelectorAll(".particle");
+
+    particles.forEach((particle, index) => {
+
+      particle.style.left =
+        Math.random() * 100 + "vw";
+
+      particle.style.top =
+        Math.random() * 100 + "vh";
+
+      const duration = 4 + Math.random() * 6;
+      const distance = 40 + Math.random() * 100;
+
+      particle.animate(
+        [
+          {
+            transform: "translateY(0) scale(1)",
+            opacity: 0.2
+          },
+          {
+            transform:
+              `translateY(-${distance}px) scale(1.5)`,
+            opacity: 0.8
+          },
+          {
+            transform: "translateY(0) scale(1)",
+            opacity: 0.2
+          }
+        ],
+        {
+          duration: duration * 1000,
+          iterations: Infinity,
+          delay: index * 500
+        }
+      );
+    });
+  </script>
+
+</body>
+</html>
